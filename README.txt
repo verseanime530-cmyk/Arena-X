@@ -1,23 +1,14 @@
-ARENA X V4.2 — visual refresh + live tournament countdown
+ARENA X V4.3 — PLAY. COMPETE. RISE.
 
-UPLOAD
-1. Extract this ZIP.
-2. Upload the CONTENTS of arena_x_web_v3 into the ROOT of your GitHub Arena-X repository.
-3. Replace old files, including sw.js, app.js, index.html and styles.css.
-4. Keep battle-royale-banner.png in the same root folder.
-5. Commit changes. After deployment, reload the website and clear browser cache if old UI remains.
+What's updated:
+- Home is now an introduction to ARENA X, not a duplicate tournament listing.
+- Matches contains the full tournament list, Solo/Duo/Squad filters and the player's joined matches.
+- Player profile is view-only; profile editing controls are removed.
+- Player Login and Sign up panels are available from Home and Profile.
+- Admin login option is placed below the player login/signup panel.
+- Admin page is no longer a bottom navigation tab; it opens after the admin preview flow.
 
-WHAT CHANGED
-- Cleaner, higher-contrast header/hero and tournament UI.
-- Live countdown on every tournament card, updating every second using the device's local timezone.
-- Countdown shows days/hours/minutes/seconds and switches to MATCH STARTED after the scheduled time.
-- Admin can add Room ID/password when creating an event and update/share them later through Manage tournaments > Edit room.
-- Registered players see room credentials in tournament details; non-registered visitors see an announcement message instead.
-- Service-worker cache version updated.
+IMPORTANT SECURITY LIMITATION:
+This is a static GitHub Pages front-end prototype. Login/signup forms are UI only and do not create secure accounts. The admin preview is NOT secure authentication. Do not publish real room credentials or use real passwords until Supabase (or another trusted backend) authentication, database policies, and server-side admin role checks are configured. Never put a service-role key in frontend code.
 
-IMPORTANT SECURITY STATUS
-The current GitHub Pages app is still a FRONT-END LOCAL PREVIEW. Its admin email screen is NOT secure authentication and localStorage is not an online database. Do not use it to protect real room credentials or private player data yet.
-
-A secure backend starter is included as SUPABASE_SCHEMA.sql. It creates database tables and row-level security policies for admin-only tournament management, public player-name registration, and room details visible only to registered players or admins. It is NOT connected automatically. Before calling the admin panel secure, you must create a Supabase project, enable verified email authentication, run the SQL, add the admin's Auth user UUID to public.arena_admins, and connect the website using the Supabase project URL and publishable/anon key. Never put a service-role key or password in app.js or share it in chat.
-
-No cash prizes, betting, or paid entry features are included. This is an independent community esports project and is not affiliated with Garena or Free Fire.
+Upload all files in this folder to the root of your GitHub repository, replacing old files. Keep battle-royale-banner.png and SUPABASE_SCHEMA.sql.
