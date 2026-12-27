@@ -1,22 +1,19 @@
-ARENA X V2 — Play. Compete. Rise.
+ARENA X V3 — Mobile-first tournament community prototype
 
-WHAT'S INCLUDED
-- Mobile-first tournament home page with Solo/Squad filters
-- Tournament details, rules, dates, slot counts and join interaction
-- Local player profile editor, XP, levels and achievement badges
-- Team creation and team tag copying
-- Upcoming/completed match area
-- Leaderboard with demo player scores
-- Admin demo panel to create and remove tournaments
-- Notifications area
-- PWA manifest and service worker for installable web-app behavior
+Upload the CONTENTS of this folder to the ROOT of the GitHub repository, replacing old files.
+Do not upload the folder as a nested folder.
 
-HOW TO UPDATE YOUR GITHUB PAGES SITE
-1. Extract this ZIP.
-2. Open your Arena-X GitHub repository.
-3. Upload/replace ALL files from this folder in the repository root (not the containing folder).
-4. Commit changes to main.
-5. Wait for the Pages workflow to show a green check, then refresh your Pages URL.
+V3 includes:
+- Animated startup splash
+- Refreshed dark esports UI
+- Tournament arena with separate Solo, Duo and Squad banner styles
+- Home tournament filters and join demo
+- Matches, teams, leaderboard, profile, notifications
+- Admin console interface with email entry and local demo controls
+- PWA manifest and service worker
 
-IMPORTANT LIMITATIONS
-This is a front-end demo. Profile, teams, joins, points and notifications are stored only in the current browser using localStorage. They do not sync between devices or users. The admin panel is not secure and is not a real authenticated admin system. Do not use it to run public competitions yet. A secure backend, authentication, database, server-side permissions, moderation and match verification are required before a real public launch. No paid entry or cash-prize features are included.
+IMPORTANT LIMITATIONS:
+This is a front-end prototype. Data is saved only in the current browser/device using localStorage.
+The admin email screen is DEMO ONLY and does not authenticate or protect anything. Do not use it to manage real users or private data.
+A real admin account needs server-side authentication, an admin email allowlist, database rules, and a backend. Never put passwords, API secrets, or private keys in app.js.
+The game-mode banners are original generic esports artwork made with CSS and are not official Free Fire assets or affiliated with Garena.
