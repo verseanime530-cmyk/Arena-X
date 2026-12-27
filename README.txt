@@ -1,27 +1,22 @@
-ARENA X — WEB PROTOTYPE V1
+ARENA X V2 — Play. Compete. Rise.
 
-Included:
-- Mobile-first tournament listing
-- Solo and Squad filters
-- Demo tournament registration
-- Demo points and leaderboard
-- Local demo profile
-- Demo organizer form to create tournaments
-- PWA manifest and service worker
+WHAT'S INCLUDED
+- Mobile-first tournament home page with Solo/Squad filters
+- Tournament details, rules, dates, slot counts and join interaction
+- Local player profile editor, XP, levels and achievement badges
+- Team creation and team tag copying
+- Upcoming/completed match area
+- Leaderboard with demo player scores
+- Admin demo panel to create and remove tournaments
+- Notifications area
+- PWA manifest and service worker for installable web-app behavior
 
-IMPORTANT LIMITATIONS:
-This is a front-end prototype only. It does not connect to Free Fire or Garena.
-It has no real player accounts, secure admin permissions, server database,
-room ID/password distribution, result verification, anti-cheat, or real prizes.
-All sample data is stored locally in the browser and can be reset by clearing
-the browser's site data. Do not use it to operate real tournaments.
+HOW TO UPDATE YOUR GITHUB PAGES SITE
+1. Extract this ZIP.
+2. Open your Arena-X GitHub repository.
+3. Upload/replace ALL files from this folder in the repository root (not the containing folder).
+4. Commit changes to main.
+5. Wait for the Pages workflow to show a green check, then refresh your Pages URL.
 
-TO RUN:
-1. Upload the folder contents to an HTTPS static host.
-2. Open the hosted URL on your phone.
-3. In Chrome, use the browser menu and choose "Install app" or "Add to Home screen"
-   if offered by the browser.
-A service worker/PWA install requires HTTPS or localhost.
-
-NEXT:
-Connect a secure backend and authentication before inviting real players.
+IMPORTANT LIMITATIONS
+This is a front-end demo. Profile, teams, joins, points and notifications are stored only in the current browser using localStorage. They do not sync between devices or users. The admin panel is not secure and is not a real authenticated admin system. Do not use it to run public competitions yet. A secure backend, authentication, database, server-side permissions, moderation and match verification are required before a real public launch. No paid entry or cash-prize features are included.
