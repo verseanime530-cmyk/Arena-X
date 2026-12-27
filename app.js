@@ -8,7 +8,16 @@ let state={points:120,joined:[],teams:[],events:[],notifications:['Welcome to AR
 let filter='All', matchTab='upcoming';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
-function nav(p){$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'});if(p==='admin')renderAdmin()}
+function nav(p){
+ if(p==='admin' && !state.isAdmin){
+   p='auth';
+   toast('Admin access denied. Sign in with the authorised admin account.');
+ }
+ $$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
+ $$('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(p==='admin')renderAdmin();
+}
 function asEvent(row, players=[]){let d=new Date(row.starts_at);return {...row,date:Number.isNaN(d.getTime())?'Date TBA':d.toLocaleDateString('en-CA'),time:Number.isNaN(d.getTime())?'TBA':d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),players,roomId:'',roomPass:''}}
 function banner(e){let sub=e.mode==='Solo'?'SOLO FULL MAP':e.mode==='Duo'?'DUO FULL MAP':'SQUAD FULL MAP';return `<div class="event-banner ${String(e.mode||'Solo').toLowerCase()}"><div class="banner-label">ARENA X · COMMUNITY SERIES</div><div class="banner-title">${esc(e.title||'Untitled Tournament')}</div><div class="banner-mark">${e.mode==='Solo'?'01':e.mode==='Duo'?'02':'04'}</div><span class="banner-mode">${sub}</span></div>`}
 function countdown(e){let target=new Date(e.starts_at).getTime(),diff=target-Date.now();if(Number.isNaN(target))return 'TIME TBA';if(diff<=0)return 'MATCH STARTED';let d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);return `${d?d+'d ':''}${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s LEFT`}
@@ -67,7 +76,19 @@ function renderAdmin(){
   $('#adminEvents').innerHTML=state.events.map(e=>`<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.mode)} · ${e.players.length}/${e.slots} registered</small></span><button class="outline-btn" data-admin-edit="${e.id}">Edit room</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div>`).join('')||'<p>No tournaments yet.</p>';
  }
 }
-async function doLogin(email,password){let {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await refreshSession();nav(state.isAdmin?'admin':'profile')}
+async function doLogin(email,password){
+ // Clear any previously cached/authenticated session before testing new credentials.
+ const signedOut=await db.auth.signOut();
+ state.user=null;state.isAdmin=false;
+ renderAdmin();
+ if(signedOut.error) throw signedOut.error;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error) throw error;
+ if(!data.session || !data.user) throw new Error('Login failed: no authenticated session returned.');
+ await refreshSession();
+ if(!state.user) throw new Error('Login failed: session could not be verified.');
+ nav(state.isAdmin?'admin':'profile');
+}
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
 $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;$$('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderEvents()}));
 $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>nav('matches')));
@@ -80,7 +101,22 @@ $('#showSignup').onclick=()=>{$('#playerLoginForm').hidden=true;$('#playerSignup
 $('#showAdminLogin').onclick=()=>{$('#authAdminPanel').hidden=false;$('#authAdminPanel').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#playerLoginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await doLogin($('#playerLoginEmail').value.trim(),$('#playerLoginPassword').value)}catch(e){toast(e.message)}});
 $('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
-$('#adminDemoLogin').onclick=async()=>{try{await doLogin($('#adminEmail').value.trim(),$('#adminPassword').value);if(!state.isAdmin){await db.auth.signOut();state.user=null;state.isAdmin=false;renderAdmin();throw new Error('This account does not have the admin role.')}}catch(e){toast(e.message)}};
+$('#adminDemoLogin').onclick=async()=>{
+ try{
+   await doLogin($('#adminEmail').value.trim(),$('#adminPassword').value);
+   if(!state.isAdmin){
+     await db.auth.signOut();
+     state.user=null;state.isAdmin=false;
+     renderAdmin();nav('auth');
+     throw new Error('This account does not have the admin role.');
+   }
+ }catch(e){
+   await db.auth.signOut();
+   state.user=null;state.isAdmin=false;
+   renderAdmin();nav('auth');
+   toast(e.message);
+ }
+};
 $('#adminLogout').onclick=async()=>{await db.auth.signOut();state.user=null;state.isAdmin=false;renderAdmin();nav('auth');toast('Signed out')};
 $('#publishTournament').onclick=async()=>{
  if(!state.isAdmin)return toast('Admin access required');

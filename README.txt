@@ -1,14 +1,44 @@
-ARENA X V4.3 — PLAY. COMPETE. RISE.
+ARENA X V4.4 — SUPABASE CONNECTED BUILD
 
-What's updated:
-- Home is now an introduction to ARENA X, not a duplicate tournament listing.
-- Matches contains the full tournament list, Solo/Duo/Squad filters and the player's joined matches.
-- Player profile is view-only; profile editing controls are removed.
-- Player Login and Sign up panels are available from Home and Profile.
-- Admin login option is placed below the player login/signup panel.
-- Admin page is no longer a bottom navigation tab; it opens after the admin preview flow.
+This build replaces the V4.3 local-only demo authentication and fake admin preview with Supabase Auth and database calls.
 
-IMPORTANT SECURITY LIMITATION:
-This is a static GitHub Pages front-end prototype. Login/signup forms are UI only and do not create secure accounts. The admin preview is NOT secure authentication. Do not publish real room credentials or use real passwords until Supabase (or another trusted backend) authentication, database policies, and server-side admin role checks are configured. Never put a service-role key in frontend code.
+Configured project URL:
+https://klyukiaicuxamfmxpyau.supabase.co
 
-Upload all files in this folder to the root of your GitHub repository, replacing old files. Keep battle-royale-banner.png and SUPABASE_SCHEMA.sql.
+The publishable key is configured in app.js. It is intended for browser use. NEVER add a Supabase secret/service_role key to this repository.
+
+EXPECTED DATABASE:
+- public.user_roles(user_id, role), with the organiser account set to role='admin'
+- public.tournaments(id, title, mode, slots, starts_at, rules)
+- public.tournament_registrations(id, tournament_id, user_id, player_name)
+- public.tournament_room_secrets(tournament_id, room_id, room_password)
+
+IMPORTANT:
+This build expects the database schema and RLS policies already applied in the Supabase project as discussed. In particular:
+- tournaments: public SELECT; authenticated admin INSERT/UPDATE/DELETE
+- registrations: authenticated users can INSERT only for themselves; SELECT available to display joined player names; admin management
+- room secrets: SELECT only for the tournament's registered users or admins; admin management only
+- user_roles: authenticated users can read their own role; admin check is enforced by RLS policies.
+
+The app checks the authenticated user's role from user_roles before showing admin controls. Database RLS remains the actual security boundary; hiding admin controls in the UI is not security by itself.
+
+DEPLOY:
+1. Extract this ZIP.
+2. In your GitHub repository, replace app.js and index.html with these updated files. Upload the other original assets unchanged.
+3. Wait for GitHub Pages to redeploy, then open the site and refresh.
+4. Test player signup/login first, then test admin login with the account already assigned role='admin'.
+5. Test creating a test tournament, registering a separate player account, and confirming that only that registered account can read the room details.
+
+KNOWN LIMITS:
+- Teams and points are still local-device prototype features; they are not yet shared/server-backed.
+- Leaderboard is still sample display data.
+- Supabase JS is loaded from jsDelivr CDN, so the site needs internet access.
+- If Supabase email confirmation is enabled, players must confirm their email before logging in.
+- Do not use real room credentials until RLS has been tested with a non-admin account.
+
+
+V4.5 SECURITY UI PATCH:
+- Admin page navigation is blocked unless the current session role has been verified as admin.
+- Admin login first signs out any previous session, then attempts fresh Supabase password authentication.
+- Failed login clears client auth state and returns to the login page.
+This is an additional UI guard only. Actual authorization must continue to be enforced by Supabase RLS policies. Test invalid credentials and verify that admin INSERT/UPDATE/DELETE requests are rejected for a non-admin account.
