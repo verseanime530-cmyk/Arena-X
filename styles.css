@@ -61,3 +61,6 @@
 #page-matches .game-mode-card .mode-art{display:none!important}
 #adminProfileContent .admin-top{margin:12px 0}
 @media(min-width:650px){#page-matches .game-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#page-matches .game-mode-card{min-height:240px!important}}
+
+/* V5.1.2 emergency startup: never let the splash overlay block the app */
+#intro{display:none!important;pointer-events:none!important}
