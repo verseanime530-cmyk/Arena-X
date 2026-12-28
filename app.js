@@ -14,8 +14,8 @@ function nav(p){
    p='auth';
  }
  if(p==='matches'){selectedGameMode=null;showGameModeSelect()}
- $('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- $('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
+ $$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
+ $$('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
  window.scrollTo({top:0,behavior:'smooth'});
  if(p==='profile')renderAdmin();
 }
