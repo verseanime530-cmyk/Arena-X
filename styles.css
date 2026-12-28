@@ -46,3 +46,18 @@
 .game-mode-card .mode-art{position:absolute!important;display:grid!important;grid-column:auto;grid-row:auto;pointer-events:none}
 .game-mode-card .mode-art i,.game-mode-card .mode-art b{position:relative;z-index:3}
 .game-mode-card .mode-art i{position:absolute;inset:-20px;z-index:2}
+
+/* V5.1 mode-card and profile role layout */
+#page-matches .game-mode-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:7px!important;position:relative!important;min-height:170px!important;width:100%!important;padding:16px!important;overflow:hidden!important;color:#fff!important;text-align:left!important;border-radius:17px!important;background-color:#111522!important;background-size:cover!important;background-position:center!important;box-shadow:0 9px 22px #0008!important}
+#page-matches .game-mode-card::before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;background:linear-gradient(90deg,rgba(4,8,16,.94),rgba(4,8,16,.72) 52%,rgba(4,8,16,.18))!important}
+#page-matches .game-mode-card.full-map-mode{background-image:url("./mode-full-map.jpg")!important;border:1px solid #397a98!important}
+#page-matches .game-mode-card.cs-mode{background-image:url("./mode-cs.jpg")!important;border:1px solid #a4544c!important}
+#page-matches .game-mode-card.lone-wolf-mode{background-image:url("./mode-lone-wolf.jpg")!important;border:1px solid #7656a8!important}
+#page-matches .game-mode-card>*{position:relative!important;z-index:2!important}
+#page-matches .game-mode-card .game-mode-kicker{font-size:9px!important;color:#e2d8ff!important;letter-spacing:1.5px!important}
+#page-matches .game-mode-card strong{font:900 27px 'Barlow Condensed',Impact,sans-serif!important;color:#fff!important}
+#page-matches .game-mode-card small{max-width:72%!important;font-size:10px!important;color:#f0f2f8!important;line-height:1.4!important}
+#page-matches .game-mode-card .game-mode-arrow{font-size:9px!important;color:#fff!important;letter-spacing:1.5px!important}
+#page-matches .game-mode-card .mode-art{display:none!important}
+#adminProfileContent .admin-top{margin:12px 0}
+@media(min-width:650px){#page-matches .game-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#page-matches .game-mode-card{min-height:240px!important}}
