@@ -9,18 +9,14 @@ let filter='All', matchTab='upcoming', selectedGameMode=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
 function nav(p){
+ if(p==='admin')p='profile';
  if(!state.user && p!=='auth'){
    p='auth';
  }
  if(p==='matches'){selectedGameMode=null;showGameModeSelect()}
- if(p==='admin' && !state.isAdmin){
-   p='auth';
-   toast('Admin access denied. Sign in with the authorised admin account.');
- }
- $$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- $$('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
+ $('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
+ $('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
  window.scrollTo({top:0,behavior:'smooth'});
- if(p==='admin')p='profile';
  if(p==='profile')renderAdmin();
 }
 function asEvent(row, players=[]){let d=new Date(row.starts_at);return {...row,date:Number.isNaN(d.getTime())?'Date TBA':d.toLocaleDateString('en-CA'),time:Number.isNaN(d.getTime())?'TBA':d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),players,roomId:'',roomPass:''}}
