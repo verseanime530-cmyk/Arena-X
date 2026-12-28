@@ -6,6 +6,14 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
 let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
 let filter='All', matchTab='upcoming', selectedGameMode=null;
+function syncSlotOptions(){
+ const gameMode=$('#newGameMode').value;
+ const options=gameMode==='Full Map'?[48]:gameMode==='CS'?[2,4,8]:[2,4];
+ const select=$('#newSlots');
+ const previous=Number(select.value);
+ select.innerHTML=options.map(n=>`<option value="${n}">${n}</option>`).join('');
+ select.value=options.includes(previous)?String(previous):String(options[0]);
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
 function nav(p){
@@ -130,6 +138,7 @@ $('#adminDemoLogin').onclick=async()=>{
  }
 };
 $('#adminLogout').onclick=async()=>{await db.auth.signOut();state.user=null;state.isAdmin=false;renderAdmin();nav('auth');toast('Signed out')};
+$('#newGameMode').addEventListener('change',syncSlotOptions);syncSlotOptions();
 $('#publishTournament').onclick=async()=>{
  if(!state.isAdmin)return toast('Admin access required');
  let title=$('#newTitle').value.trim(),date=$('#newDate').value,time=$('#newTime').value;
