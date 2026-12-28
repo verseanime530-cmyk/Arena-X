@@ -140,7 +140,7 @@ $('#adminEvents').addEventListener('click',async ev=>{
  let b=ev.target.closest('[data-delete]');if(!b)return;if(!confirm('Remove this tournament and its registrations?'))return;let {error}=await db.from('tournaments').delete().eq('id',b.dataset.delete);if(error)return toast(error.message);await loadEvents();toast('Tournament removed');
 });
 $('#clearNotifications').onclick=()=>{state.notifications=[];render()};$('#closeDialog').onclick=()=>$('#detailsDialog').close();
-setInterval(tickCountdowns,1000);setTimeout(()=>$('#intro').classList.add('hide'),1700);
+setInterval(tickCountdowns,1000);$('#intro')?.classList.add('hide');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 (async()=>{
  try{
