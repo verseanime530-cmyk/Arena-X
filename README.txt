@@ -42,3 +42,11 @@ V4.5 SECURITY UI PATCH:
 - Admin login first signs out any previous session, then attempts fresh Supabase password authentication.
 - Failed login clears client auth state and returns to the login page.
 This is an additional UI guard only. Actual authorization must continue to be enforced by Supabase RLS policies. Test invalid credentials and verify that admin INSERT/UPDATE/DELETE requests are rejected for a non-admin account.
+
+
+V4.6 GAME MODE SELECTOR
+- Matches now opens a custom selection screen with only FULL MAP, CS, and LONE WOLF.
+- Players select a category before seeing its tournaments.
+- Admin tournament creation includes a separate Game mode field.
+- IMPORTANT: In Supabase SQL Editor, run the V4.6 migration at the bottom of SUPABASE_SCHEMA.sql once before publishing tournaments with these categories. Existing tournaments default to Full Map.
+- Keep the existing Supabase URL and publishable key in app.js unchanged.

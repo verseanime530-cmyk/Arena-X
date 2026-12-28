@@ -5,10 +5,11 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
 let state={points:120,joined:[],teams:[],events:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
-let filter='All', matchTab='upcoming';
+let filter='All', matchTab='upcoming', selectedGameMode=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
 function nav(p){
+ if(p==='matches'){selectedGameMode=null;showGameModeSelect()}
  if(p==='admin' && !state.isAdmin){
    p='auth';
    toast('Admin access denied. Sign in with the authorised admin account.');
@@ -32,7 +33,9 @@ async function loadEvents(){
  state.joined=state.user?regs.filter(r=>r.user_id===state.user.id).map(r=>r.tournament_id):[];
  render();
 }
-function renderEvents(){let list=state.events.filter(e=>filter==='All'||e.mode===filter);$('#tournamentList').innerHTML=list.map(e=>`<article class="tournament-card">${banner(e)}<div class="event-body"><h3>${esc(e.title)}</h3><div class="countdown-row"><span class="countdown-label">STARTS IN</span><strong data-countdown="${e.id}">${countdown(e)}</strong></div><div class="event-meta"><span>◷ ${esc(e.date)} · ${esc(e.time)}</span><span>FREE ENTRY</span></div><div class="event-meta"><span>◉ ${esc(e.mode)} match</span><span>${e.players.length}/${e.slots} players</span></div><div class="event-footer"><span class="slots">${Math.max(0,e.slots-e.players.length)} slots left</span><button class="join-btn" data-details="${e.id}">VIEW DETAILS</button></div></div></article>`).join('')||'<div class="panel">No tournaments published yet.</div>';$('#heroCount').textContent=String(state.events.length).padStart(2,'0')}
+function showGameModeSelect(){if($('#modeSelectView'))$('#modeSelectView').hidden=false;if($('#modeTournamentView'))$('#modeTournamentView').hidden=true}
+function showModeTournaments(mode){selectedGameMode=mode;$('#modeSelectView').hidden=true;$('#modeTournamentView').hidden=false;$('#selectedModeLabel').textContent=mode.toUpperCase();$('#modePageTitle').textContent=mode;renderEvents();renderMatches()}
+function renderEvents(){let list=state.events.filter(e=>(e.game_mode||'Full Map')===selectedGameMode);$('#tournamentList').innerHTML=list.map(e=>`<article class="tournament-card">${banner(e)}<div class="event-body"><h3>${esc(e.title)}</h3><div class="countdown-row"><span class="countdown-label">STARTS IN</span><strong data-countdown="${e.id}">${countdown(e)}</strong></div><div class="event-meta"><span>◷ ${esc(e.date)} · ${esc(e.time)}</span><span>FREE ENTRY</span></div><div class="event-meta"><span>◉ ${esc(e.game_mode||'Full Map')} · ${esc(e.mode)}</span><span>${e.players.length}/${e.slots} players</span></div><div class="event-footer"><span class="slots">${Math.max(0,e.slots-e.players.length)} slots left</span><button class="join-btn" data-details="${e.id}">VIEW DETAILS</button></div></div></article>`).join('')||'<div class="panel">No tournaments published yet.</div>';$('#heroCount').textContent=String(state.events.length).padStart(2,'0')}
 function tickCountdowns(){$$('[data-countdown]').forEach(el=>{let e=state.events.find(x=>String(x.id)===el.dataset.countdown);if(e)el.textContent=countdown(e)})}
 function renderMatches(){let a=state.events.filter(e=>state.joined.includes(e.id));$('#myMatches').innerHTML=a.length?a.map(e=>`<div class="panel">${banner(e)}<h3 style="margin-top:14px">${esc(e.title)}</h3><p class="muted">${esc(e.date)} · ${esc(e.time)} · ${esc(e.mode)}</p><button class="outline-btn" data-details="${e.id}">View details</button></div>`).join(''):'<div class="panel">No matches joined yet. Open Matches to explore tournaments.</div>'}
 function render(){
@@ -90,7 +93,8 @@ async function doLogin(email,password){
  nav(state.isAdmin?'admin':'profile');
 }
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;$$('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderEvents()}));
+$$('[data-game-mode]').forEach(b=>b.addEventListener('click',()=>showModeTournaments(b.dataset.gameMode)));
+$('#backToGameModes').onclick=()=>showGameModeSelect();
 $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>nav('matches')));
 $('#tournamentList').addEventListener('click',ev=>{let b=ev.target.closest('[data-details]');if(b)openDetails(b.dataset.details)});
 $('#myMatches').addEventListener('click',ev=>{let b=ev.target.closest('[data-details]');if(b)openDetails(b.dataset.details)});
@@ -123,7 +127,7 @@ $('#publishTournament').onclick=async()=>{
  let title=$('#newTitle').value.trim(),date=$('#newDate').value,time=$('#newTime').value;
  if(!title||!date||!time)return toast('Enter title, date and time');
  let starts_at=new Date(`${date}T${time}:00`).toISOString();
- let {data,error}=await db.from('tournaments').insert({title,mode:$('#newMode').value,slots:+$('#newSlots').value,starts_at,rules:$('#newRules').value.trim()}).select().single();
+ let {data,error}=await db.from('tournaments').insert({title,game_mode:$('#newGameMode').value,mode:$('#newMode').value,slots:+$('#newSlots').value,starts_at,rules:$('#newRules').value.trim()}).select().single();
  if(error)return toast(error.message);
  let room_id=$('#newRoomId').value.trim(),room_password=$('#newRoomPass').value.trim();
  if(room_id||room_password){let q=await db.from('tournament_room_secrets').upsert({tournament_id:data.id,room_id,room_password});if(q.error)toast('Tournament created, but room details failed: '+q.error.message)}
