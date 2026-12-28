@@ -67,3 +67,7 @@
 
 /* V5.2 coin wallet, match history and admin result entry */
 #matchHistory .leader-row{align-items:center}#matchHistory .rank-score{white-space:nowrap;color:#8de0b2}.panel select,.panel input[type=number]{box-sizing:border-box;width:100%;background:#0c111c;border:1px solid #39465c;border-radius:10px;padding:12px;color:#f7f9fc;font:inherit;margin-top:6px}.panel label{display:block;color:#e8edf6;font-size:12px;font-weight:700;margin:10px 0}
+
+/* V5.3 — visible coin icons beside balances */
+#heroCoins::before,#profileCoins::before{content:"🪙";font-family:system-ui,sans-serif;font-size:.78em;margin-right:7px;vertical-align:1px}
+#matchHistory .rank-score::before{content:"🪙";margin-right:4px}
