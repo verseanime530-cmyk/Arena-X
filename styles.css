@@ -64,3 +64,6 @@
 
 /* V5.1.2 emergency startup: never let the splash overlay block the app */
 #intro{display:none!important;pointer-events:none!important}
+
+/* V5.2 coin wallet, match history and admin result entry */
+#matchHistory .leader-row{align-items:center}#matchHistory .rank-score{white-space:nowrap;color:#8de0b2}.panel select,.panel input[type=number]{box-sizing:border-box;width:100%;background:#0c111c;border:1px solid #39465c;border-radius:10px;padding:12px;color:#f7f9fc;font:inherit;margin-top:6px}.panel label{display:block;color:#e8edf6;font-size:12px;font-weight:700;margin:10px 0}
