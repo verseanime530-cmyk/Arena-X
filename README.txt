@@ -50,3 +50,7 @@ V4.6 GAME MODE SELECTOR
 - Admin tournament creation includes a separate Game mode field.
 - IMPORTANT: In Supabase SQL Editor, run the V4.6 migration at the bottom of SUPABASE_SCHEMA.sql once before publishing tournaments with these categories. Existing tournaments default to Full Map.
 - Keep the existing Supabase URL and publishable key in app.js unchanged.
+
+
+V4.8 VISUAL BANNERS
+This build adds original generated artwork images for Full Map, CS, and Lone Wolf cards, plus a real illustrated feature banner. Upload ALL files from this ZIP to the GitHub repository root and replace existing files. Do not upload only index.html/styles.css: the new JPG artwork files are required. The service worker cache version is bumped to v4.8. No new Supabase migration is required.
