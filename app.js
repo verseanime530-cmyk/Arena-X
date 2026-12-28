@@ -4,7 +4,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Zhz3ULm4Htdba2-SykYuxw_5iXeuuh_
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
-let state={points:120,joined:[],teams:[],events:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
+let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
 let filter='All', matchTab='upcoming', selectedGameMode=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
@@ -29,8 +29,10 @@ async function loadEvents(){
  const ids=rows.map(x=>x.id);
  let regs=[];
  if(ids.length){const r=await db.from('tournament_registrations').select('id,tournament_id,user_id,player_name').in('tournament_id',ids);if(r.error){console.error(r.error)}else regs=r.data||[]}
+ state.registrations=regs;
  state.events=rows.map(row=>asEvent(row,regs.filter(r=>r.tournament_id===row.id).map(r=>r.player_name)));
  state.joined=state.user?regs.filter(r=>r.user_id===state.user.id).map(r=>r.tournament_id):[];
+ renderAdmin();
  render();
 }
 function showGameModeSelect(){if($('#modeSelectView'))$('#modeSelectView').hidden=false;if($('#modeTournamentView'))$('#modeTournamentView').hidden=true}
@@ -40,21 +42,23 @@ function tickCountdowns(){$$('[data-countdown]').forEach(el=>{let e=state.events
 function renderMatches(){let a=state.events.filter(e=>state.joined.includes(e.id));$('#myMatches').innerHTML=a.length?a.map(e=>`<div class="panel">${banner(e)}<h3 style="margin-top:14px">${esc(e.title)}</h3><p class="muted">${esc(e.date)} · ${esc(e.time)} · ${esc(e.mode)}</p><button class="outline-btn" data-details="${e.id}">View details</button></div>`).join(''):'<div class="panel">No matches joined yet. Open Matches to explore tournaments.</div>'}
 function render(){
  renderEvents();
- $('#heroPoints').textContent=state.points;$('#heroRank').textContent=state.points>=500?'VETERAN':'ROOKIE';
- $('#profileNameDisplay').textContent=state.name;$('#profileHandle').textContent='@'+state.handle;$('#profileInitial').textContent=(state.name[0]||'P').toUpperCase();$('#profilePoints').textContent=state.points;$('#profileJoined').textContent=state.joined.length;$('#profileTeams').textContent=state.teams.length;
- $('#rankPoints').textContent=state.points+' XP';$('#rankPosition').textContent=state.points>=500?'You are climbing the veteran tier.':'Play more events to climb the board.';
- $('#badges').innerHTML=`<span class="badge-item">✦ First steps</span>${state.joined.length?'<span class="badge-item">⚔ Match joiner</span>':''}${state.teams.length?'<span class="badge-item">♧ Team founder</span>':''}`;
- let ranks=[['01','Community Leader','980 XP'],['02','NovaRush','840 XP'],['03',esc(state.name),state.points+' XP']];
+ state.coins=state.results.reduce((sum,r)=>sum+(Number(r.coins_awarded)||0),0);
+ $('#heroCoins').textContent=state.coins;
+ $('#profileNameDisplay').textContent=state.name;$('#profileHandle').textContent='@'+state.handle;$('#profileInitial').textContent=(state.name[0]||'P').toUpperCase();$('#profileCoins').textContent=state.coins;$('#profileMatchesPlayed').textContent=state.results.length;$('#profileTeams').textContent=state.teams.length;
+ $('#rankPoints').textContent=state.coins+' COINS';$('#rankPosition').textContent='Coins are awarded from admin-confirmed match results.';
+ $('#badges').innerHTML=`<span class="badge-item">✦ First steps</span>${state.results.length?'<span class="badge-item">⚔ Match played</span>':''}${state.teams.length?'<span class="badge-item">♧ Team founder</span>':''}`;
+ let ranks=[['01','Community Leader','980 COINS'],['02','NovaRush','840 COINS'],['03',esc(state.name),state.coins+' COINS']];
  $('#leaderboardPreview').innerHTML=ranks.map(r=>`<div class="leader-row"><span class="rank-num">${r[0]}</span><span class="rank-name">${r[1]}</span><span class="rank-score">${r[2]}</span></div>`).join('');$('#fullLeaderboard').innerHTML=$('#leaderboardPreview').innerHTML;
  $('#teamList').innerHTML=state.teams.map(t=>`<div class="panel"><h3>${esc(t.name)} <span class="level-pill">${esc(t.tag)}</span></h3><p class="muted">Team saved on this device.</p></div>`).join('');
+ $('#matchHistory').innerHTML=state.results.length?state.results.map(r=>{let e=state.events.find(x=>String(x.id)===String(r.tournament_id));return `<div class="leader-row"><span class="rank-name">${esc(e?.title||'Tournament')}<small style="display:block;color:#9ba8bc;margin-top:4px">Placement #${r.placement} · ${r.kills} kills</small></span><span class="rank-score">+${r.coins_awarded} coins</span></div>`}).join(''):'<p class="muted">Your completed match results will appear here.</p>';
  renderMatches();$('#notificationList').innerHTML=state.notifications.map(n=>`<div class="panel">♢ ${esc(n)}</div>`).join('')||'<div class="panel">No notifications yet.</div>';renderAdmin();
 }
 async function openDetails(id){
  let e=state.events.find(x=>String(x.id)===String(id));if(!e)return;
  let registered=state.joined.includes(e.id), room={room_id:'',room_password:''};
- if(registered&&state.user){let q=await db.from('tournament_room_secrets').select('room_id,room_password').eq('tournament_id',e.id).maybeSingle();if(!q.error&&q.data)room=q.data}
+ if((registered||state.isAdmin)&&state.user){let q=await db.from('tournament_room_secrets').select('room_id,room_password').eq('tournament_id',e.id).maybeSingle();if(!q.error&&q.data)room=q.data}
  let players=e.players||[];
- $('#dialogContent').innerHTML=`${banner(e)}<h2 style="margin:18px 0 5px">${esc(e.title)}</h2><p class="muted">${esc(e.mode)} · ${esc(e.date)} · ${esc(e.time)}</p><div class="details-grid"><div><small>PLAYER SLOTS</small><b>${players.length}/${e.slots}</b></div><div><small>ENTRY</small><b>FREE</b></div><div><small>MODE</small><b>${esc(e.mode)}</b></div></div><section class="detail-section"><h3>Match rules</h3><p>${esc(e.rules||'Rules will be announced by the organiser.')}</p></section><section class="detail-section"><h3>Room ID & password</h3>${registered?`<p><b>Room ID:</b> ${esc(room.room_id||'Not announced yet')}<br><b>Password:</b> ${esc(room.room_password||'Not announced yet')}</p>`:'<p>Room details are visible only to registered players after joining.</p>'}</section><section class="detail-section"><h3>Registered players (${players.length})</h3>${players.length?`<ol class="player-list">${players.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'<p>No players registered yet.</p>'}</section>${registered?'<button class="outline-btn full" disabled>✓ You are registered</button>':state.user?`<label class="join-name-label">Player name<input id="joinPlayerName" maxlength="32" placeholder="Enter your in-game name" value="${esc(state.name)}"></label><button class="primary-btn full" id="confirmJoin" data-confirm-join="${e.id}">Register for tournament</button>`:'<button class="primary-btn full" id="needLogin">Login to register</button>'}<p class="security-note">Room credentials are protected by Supabase database access policies.</p>`;
+ $('#dialogContent').innerHTML=`${banner(e)}<h2 style="margin:18px 0 5px">${esc(e.title)}</h2><p class="muted">${esc(e.mode)} · ${esc(e.date)} · ${esc(e.time)}</p><div class="details-grid"><div><small>PLAYER SLOTS</small><b>${players.length}/${e.slots}</b></div><div><small>ENTRY</small><b>FREE</b></div><div><small>MODE</small><b>${esc(e.mode)}</b></div></div><section class="detail-section"><h3>Match rules</h3><p>${esc(e.rules||'Rules will be announced by the organiser.')}</p></section><section class="detail-section"><h3>Room ID & password</h3>${registered||state.isAdmin?`<p><b>Room ID:</b> ${esc(room.room_id||'Not announced yet')}<br><b>Password:</b> ${esc(room.room_password||'Not announced yet')}</p>`:'<p>Only registered players can view the room details. ID & Pass will be updated 10 minutes before the match starts.</p>'}</section><section class="detail-section"><h3>Registered players (${players.length})</h3>${players.length?`<ol class="player-list">${players.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'<p>No players registered yet.</p>'}</section>${registered?'<button class="outline-btn full" disabled>✓ You are registered</button>':state.user?`<label class="join-name-label">Player name<input id="joinPlayerName" maxlength="32" placeholder="Enter your in-game name" value="${esc(state.name)}"></label><button class="primary-btn full" id="confirmJoin" data-confirm-join="${e.id}">Register for tournament</button>`:'<button class="primary-btn full" id="needLogin">Login to register</button>'}<p class="security-note">Room credentials are protected by Supabase database access policies.</p>`;
  $('#detailsDialog').showModal();$('#needLogin')?.addEventListener('click',()=>{$('#detailsDialog').close();nav('auth')});
 }
 async function refreshSession(){
@@ -78,15 +82,16 @@ function renderAdmin(){
   $('#adminEventCount').textContent=state.events.length;
   $('#adminJoinCount').textContent=state.events.reduce((n,e)=>n+e.players.length,0);
   $('#adminTeamCount').textContent=state.teams.length;
-  $('#adminEvents').innerHTML=state.events.map(e=>`<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.mode)} · ${e.players.length}/${e.slots} registered</small></span><button class="outline-btn" data-admin-edit="${e.id}">Edit room</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div>`).join('')||'<p>No tournaments yet.</p>';
+  $('#adminEvents').innerHTML=state.events.map(e=>{let mins=Math.round((new Date(e.starts_at).getTime()-Date.now())/60000);let reminder=mins>0&&mins<=10?'⚠ UPDATE ROOM ID & PASSWORD NOW':mins>10?'Room details due in '+mins+' min':'Room details';return `<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.mode)} · ${e.players.length}/${e.slots} registered · ${reminder}</small></span><button class="outline-btn" data-admin-edit="${e.id}">Update ID & Pass</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div>`}).join('')||'<p>No tournaments yet.</p>';
+  const t=$('#resultTournament');if(t){let prev=t.value;t.innerHTML=state.events.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');if(state.events.some(e=>String(e.id)===prev))t.value=prev;renderResultPlayers()}
  }
 }
+function renderResultPlayers(){
+ const t=$('#resultTournament'),p=$('#resultPlayer');if(!t||!p)return;
+ const regs=state.registrations.filter(r=>String(r.tournament_id)===String(t.value));
+ p.innerHTML=regs.map(r=>`<option value="${r.user_id}">${esc(r.player_name)}</option>`).join('')||'<option value="">No registered players</option>';
+}
 async function doLogin(email,password){
- // Clear any previously cached/authenticated session before testing new credentials.
- const signedOut=await db.auth.signOut();
- state.user=null;state.isAdmin=false;
- renderAdmin();
- if(signedOut.error) throw signedOut.error;
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error) throw error;
  if(!data.session || !data.user) throw new Error('Login failed: no authenticated session returned.');
@@ -131,21 +136,40 @@ $('#publishTournament').onclick=async()=>{
  let starts_at=new Date(`${date}T${time}:00`).toISOString();
  let {data,error}=await db.from('tournaments').insert({title,game_mode:$('#newGameMode').value,mode:$('#newMode').value,slots:+$('#newSlots').value,starts_at,rules:$('#newRules').value.trim()}).select().single();
  if(error)return toast(error.message);
- let room_id=$('#newRoomId').value.trim(),room_password=$('#newRoomPass').value.trim();
- if(room_id||room_password){let q=await db.from('tournament_room_secrets').upsert({tournament_id:data.id,room_id,room_password});if(q.error)toast('Tournament created, but room details failed: '+q.error.message)}
- ['newTitle','newRules','newRoomId','newRoomPass'].forEach(id=>$('#'+id).value='');await loadEvents();toast('Tournament published');
+ ['newTitle','newRules'].forEach(id=>$('#'+id).value='');await loadEvents();toast('Tournament published. Add room ID & password 10 minutes before start.');
+};
+$('#resultTournament').addEventListener('change',renderResultPlayers);
+$('#saveMatchResult').onclick=async()=>{
+ if(!state.isAdmin)return toast('Admin access required');
+ const tournament_id=$('#resultTournament').value,user_id=$('#resultPlayer').value;
+ const placement=Number($('#resultPlacement').value),kills=Number($('#resultKills').value);
+ if(!tournament_id||!user_id)return toast('Select a tournament and registered player');
+ if(!Number.isInteger(placement)||placement<1||placement>999||!Number.isInteger(kills)||kills<0||kills>99)return toast('Enter a valid placement and kills');
+ const reg=state.registrations.find(r=>String(r.tournament_id)===String(tournament_id)&&r.user_id===user_id);
+ if(!reg)return toast('Only registered players can receive results');
+ const {error}=await db.from('player_match_results').upsert({tournament_id:Number(tournament_id),user_id,player_name:reg.player_name,placement,kills,submitted_by:state.user.id},{onConflict:'tournament_id,user_id'});
+ if(error)return toast('Could not save result: '+error.message);
+ await loadResults();render();toast('Result saved. Coins updated!');
 };
 $('#adminEvents').addEventListener('click',async ev=>{
  let edit=ev.target.closest('[data-admin-edit]');if(edit){let e=state.events.find(x=>String(x.id)===edit.dataset.adminEdit);if(!e)return;let roomId=prompt('Room ID for '+e.title,'');if(roomId===null)return;let pass=prompt('Room password','');if(pass===null)return;let {error}=await db.from('tournament_room_secrets').upsert({tournament_id:e.id,room_id:roomId.trim(),room_password:pass.trim()});if(error)return toast(error.message);toast('Room details updated');return}
  let b=ev.target.closest('[data-delete]');if(!b)return;if(!confirm('Remove this tournament and its registrations?'))return;let {error}=await db.from('tournaments').delete().eq('id',b.dataset.delete);if(error)return toast(error.message);await loadEvents();toast('Tournament removed');
 });
 $('#clearNotifications').onclick=()=>{state.notifications=[];render()};$('#closeDialog').onclick=()=>$('#detailsDialog').close();
+async function loadResults(){
+ if(!state.user){state.results=[];state.coins=0;return}
+ const {data,error}=await db.from('player_match_results').select('id,tournament_id,user_id,player_name,placement,kills,coins_awarded,created_at').order('created_at',{ascending:false});
+ if(error){console.error('Match results unavailable:',error.message);state.results=[];return}
+ state.results=data||[];
+}
 setInterval(tickCountdowns,1000);$('#intro')?.classList.add('hide');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 (async()=>{
  try{
    await refreshSession();
    await loadEvents();
+   await loadResults();
+   render();
    nav(state.user?'home':'auth');
  }catch(e){
    console.error('Startup session check failed:',e);
