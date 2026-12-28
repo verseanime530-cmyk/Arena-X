@@ -22,7 +22,10 @@
 #page-matches .game-mode-card .mode-art b{font:900 43px 'Barlow Condensed',Impact,sans-serif!important;color:#fff!important;text-shadow:0 4px 18px #000!important}
 #page-matches .game-mode-card .game-mode-arrow{font-size:9px!important;letter-spacing:1.5px!important;font-weight:900!important;color:#fff!important}
 @media(min-width:650px){#page-matches .game-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#page-matches .game-mode-card{min-height:240px!important}}
-</style></head><body>
+</style><style id="arena-auth-gate">
+body.auth-pending .app-shell{visibility:hidden!important}
+body.auth-pending .intro{display:flex!important}
+</style></head><body class="auth-pending">
 <div class="intro" id="intro"><div class="intro-mark">A<span>X</span></div><div class="intro-name">ARENA X</div><div class="intro-line">PLAY. COMPETE. RISE.</div><div class="intro-loader"><i></i></div></div>
 <div class="app-shell"><header class="topbar"><a class="brand" href="#home" data-nav="home"><span class="brand-mark">AX</span><span>ARENA <b>X</b><small>COMMUNITY ESPORTS</small></span></a><div class="top-actions"><button class="icon-btn" data-nav="notifications" aria-label="Notifications">♢<i></i></button><button class="avatar" data-nav="profile">P</button></div></header>
 <main id="appMain">
