@@ -41,3 +41,8 @@
 .game-mode-card.cs-mode .mode-art{background-image:linear-gradient(135deg,rgba(32,10,12,.12),rgba(32,10,12,.28)),url("mode-cs.jpg")}
 .game-mode-card.lone-wolf-mode .mode-art{background-image:linear-gradient(135deg,rgba(22,10,40,.12),rgba(22,10,40,.28)),url("mode-lone-wolf.jpg")}
 @media(max-width:420px){.game-mode-card{min-height:158px;padding:13px}.game-mode-card .mode-art{right:10px;width:38%;height:74%}.game-mode-card strong{font-size:23px}.game-mode-card small{max-width:190px;font-size:8px}}
+
+/* V4.9.1 fix: keep artwork positioned as an overlay inside each mode card */
+.game-mode-card .mode-art{position:absolute!important;display:grid!important;grid-column:auto;grid-row:auto;pointer-events:none}
+.game-mode-card .mode-art i,.game-mode-card .mode-art b{position:relative;z-index:3}
+.game-mode-card .mode-art i{position:absolute;inset:-20px;z-index:2}
