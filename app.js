@@ -97,6 +97,7 @@ async function doLogin(email,password){
  if(!data.session || !data.user) throw new Error('Login failed: no authenticated session returned.');
  await refreshSession();
  if(!state.user) throw new Error('Login failed: session could not be verified.');
+ await loadResults();render();
  nav('profile');
 }
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
@@ -111,7 +112,7 @@ $('#showLogin').onclick=()=>{$('#playerLoginForm').hidden=false;$('#playerSignup
 $('#showSignup').onclick=()=>{$('#playerLoginForm').hidden=true;$('#playerSignupForm').hidden=false;$('#showSignup').classList.add('active');$('#showLogin').classList.remove('active')};
 $('#showAdminLogin').onclick=()=>{$('#authAdminPanel').hidden=false;$('#authAdminPanel').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#playerLoginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await doLogin($('#playerLoginEmail').value.trim(),$('#playerLoginPassword').value)}catch(e){toast(e.message)}});
-$('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
+$('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();await loadResults();render();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
 $('#adminDemoLogin').onclick=async()=>{
  try{
    await doLogin($('#adminEmail').value.trim(),$('#adminPassword').value);
@@ -162,7 +163,7 @@ async function loadResults(){
  if(error){console.error('Match results unavailable:',error.message);state.results=[];return}
  state.results=data||[];
 }
-setInterval(tickCountdowns,1000);$('#intro')?.classList.add('hide');
+setInterval(tickCountdowns,1000);setInterval(()=>{if(state.isAdmin)renderAdmin()},60000);$('#intro')?.classList.add('hide');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 (async()=>{
  try{
