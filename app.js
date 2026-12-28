@@ -20,7 +20,8 @@ function nav(p){
  $$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  $$('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.nav===p));
  window.scrollTo({top:0,behavior:'smooth'});
- if(p==='admin')renderAdmin();
+ if(p==='admin')p='profile';
+ if(p==='profile')renderAdmin();
 }
 function asEvent(row, players=[]){let d=new Date(row.starts_at);return {...row,date:Number.isNaN(d.getTime())?'Date TBA':d.toLocaleDateString('en-CA'),time:Number.isNaN(d.getTime())?'TBA':d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),players,roomId:'',roomPass:''}}
 function banner(e){let sub=e.mode==='Solo'?'SOLO FULL MAP':e.mode==='Duo'?'DUO FULL MAP':'SQUAD FULL MAP';return `<div class="event-banner ${String(e.mode||'Solo').toLowerCase()}"><div class="banner-label">ARENA X · COMMUNITY SERIES</div><div class="banner-title">${esc(e.title||'Untitled Tournament')}</div><div class="banner-mark">${e.mode==='Solo'?'01':e.mode==='Duo'?'02':'04'}</div><span class="banner-mode">${sub}</span></div>`}
@@ -75,6 +76,8 @@ async function refreshSession(){
 function renderAdmin(){
  if(!$('#adminConsole'))return;
  $('#adminGate').hidden=!!state.isAdmin;$('#adminConsole').hidden=!state.isAdmin;
+ if($('#playerProfileContent'))$('#playerProfileContent').hidden=!!state.isAdmin;
+ if($('#adminProfileContent'))$('#adminProfileContent').hidden=!state.isAdmin;
  if(state.isAdmin){
   $('#adminEventCount').textContent=state.events.length;
   $('#adminJoinCount').textContent=state.events.reduce((n,e)=>n+e.players.length,0);
@@ -93,7 +96,7 @@ async function doLogin(email,password){
  if(!data.session || !data.user) throw new Error('Login failed: no authenticated session returned.');
  await refreshSession();
  if(!state.user) throw new Error('Login failed: session could not be verified.');
- nav(state.isAdmin?'admin':'profile');
+ nav('profile');
 }
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
 $$('[data-game-mode]').forEach(b=>b.addEventListener('click',()=>showModeTournaments(b.dataset.gameMode)));
