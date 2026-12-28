@@ -9,6 +9,9 @@ let filter='All', matchTab='upcoming', selectedGameMode=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2600)}
 function nav(p){
+ if(!state.user && p!=='auth'){
+   p='auth';
+ }
  if(p==='matches'){selectedGameMode=null;showGameModeSelect()}
  if(p==='admin' && !state.isAdmin){
    p='auth';
@@ -140,4 +143,16 @@ $('#adminEvents').addEventListener('click',async ev=>{
 $('#clearNotifications').onclick=()=>{state.notifications=[];render()};$('#closeDialog').onclick=()=>$('#detailsDialog').close();
 setInterval(tickCountdowns,1000);setTimeout(()=>$('#intro').classList.add('hide'),1700);
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-(async()=>{await refreshSession();await loadEvents();})();
+(async()=>{
+ try{
+   await refreshSession();
+   await loadEvents();
+   nav(state.user?'home':'auth');
+ }catch(e){
+   console.error('Startup session check failed:',e);
+   nav('auth');
+   toast('Please sign in to continue.');
+ }finally{
+   document.body.classList.remove('auth-pending');
+ }
+})();
