@@ -147,4 +147,48 @@ revoke all on function public.notify_admin_new_registration() from public, anon,
 revoke all on function public.notify_result_player() from public, anon, authenticated;
 revoke all on function public.notify_room_update() from public, anon, authenticated;
 
+-- Validate tournament formats at the database boundary.
+create or replace function public.validate_tournament_format()
+returns trigger language plpgsql set search_path=''
+as $
+begin
+  if new.game_mode not in ('Full Map','CS','Lone Wolf') then
+    raise exception 'Unsupported game mode.';
+  end if;
+  if (new.game_mode='Full Map' and new.slots<>48)
+     or (new.game_mode='CS' and new.slots not in (2,4,8))
+     or (new.game_mode='Lone Wolf' and new.slots not in (2,4)) then
+    raise exception 'Slot count does not match the selected game mode.';
+  end if;
+  if new.prize_pool < 0 or new.prize_pool > 1000000 then
+    raise exception 'Prize pool must be between 0 and 1,000,000 coins.';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists tournament_format_guard on public.tournaments;
+create trigger tournament_format_guard before insert or update on public.tournaments
+for each row execute function public.validate_tournament_format();
+
+-- Registration receipt is persisted for the player as well as the organiser alert.
+create or replace function public.notify_admin_new_registration()
+returns trigger language plpgsql security definer set search_path=''
+as $
+declare admin_row record; event_title text;
+begin
+  select title into event_title from public.tournaments where id=new.tournament_id;
+  insert into public.player_notifications(user_id,message)
+  values(new.user_id,'Registration confirmed for '||coalesce(event_title,'your tournament')||'.');
+  for admin_row in select user_id from public.user_roles where role='admin' loop
+    insert into public.player_notifications(user_id,message)
+    values(admin_row.user_id,'New registration: '||new.player_name||' joined '||coalesce(event_title,'a tournament')||'.');
+  end loop;
+  return new;
+end;
+$;
+
+-- Notifications are only markable as read; clients cannot rewrite message/owner fields.
+revoke update on table public.player_notifications from authenticated;
+grant update(read_at) on table public.player_notifications to authenticated;
+
 commit;
