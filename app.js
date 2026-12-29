@@ -5,7 +5,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
 let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
-let filter='All', matchTab='upcoming', selectedGameMode=null;
+let filter='All', matchTab='upcoming', selectedGameMode=null, matchStatusTab='upcoming';
 function syncSlotOptions(){
  const gameMode=$('#newGameMode').value;
  const options=gameMode==='Full Map'?[48]:gameMode==='CS'?[2,4,8]:[2,4];
@@ -44,8 +44,33 @@ async function loadEvents(){
  render();
 }
 function showGameModeSelect(){if($('#modeSelectView'))$('#modeSelectView').hidden=false;if($('#modeTournamentView'))$('#modeTournamentView').hidden=true}
-function showModeTournaments(mode){selectedGameMode=mode;$('#modeSelectView').hidden=true;$('#modeTournamentView').hidden=false;$('#selectedModeLabel').textContent=mode.toUpperCase();$('#modePageTitle').textContent=mode;renderEvents();renderMatches()}
-function renderEvents(){let list=state.events.filter(e=>(e.game_mode||'Full Map')===selectedGameMode);$('#tournamentList').innerHTML=list.map(e=>`<article class="tournament-card">${banner(e)}<div class="event-body"><h3>${esc(e.title)}</h3><div class="countdown-row"><span class="countdown-label">STARTS IN</span><strong data-countdown="${e.id}">${countdown(e)}</strong></div><div class="event-meta"><span>◷ ${esc(e.date)} · ${esc(e.time)}</span><span>FREE ENTRY</span></div><div class="event-meta"><span>◉ ${esc(e.game_mode||'Full Map')} · ${esc(e.mode)}</span><span>${e.players.length}/${e.slots} players</span></div><div class="event-footer"><span class="slots">${Math.max(0,e.slots-e.players.length)} slots left</span><button class="join-btn" data-details="${e.id}">VIEW DETAILS</button></div></div></article>`).join('')||'<div class="panel">No tournaments published yet.</div>';$('#heroCount').textContent=String(state.events.length).padStart(2,'0')}
+function showModeTournaments(mode){selectedGameMode=mode;matchStatusTab='upcoming';$('#modeSelectView').hidden=true;$('#modeTournamentView').hidden=false;$('#selectedModeLabel').textContent=mode.toUpperCase();$('#modePageTitle').textContent=mode;renderStatusTabs();renderEvents();renderMatches()}
+function getMatchStatus(e,now=Date.now()){
+ const start=new Date(e.starts_at).getTime();
+ if(!Number.isFinite(start))return 'upcoming';
+ if(now<start)return 'upcoming';
+ if(now<start+20*60*1000)return 'ongoing';
+ return 'completed';
+}
+function isTodayMatch(e){
+ const d=new Date(e.starts_at),now=new Date();
+ return Number.isFinite(d.getTime())&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+}
+function renderStatusTabs(){
+ $$('.match-status-tab').forEach(b=>{const active=b.dataset.matchStatus===matchStatusTab;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});
+}
+function renderEvents(){
+ const now=Date.now();
+ let list=state.events.filter(e=>(e.game_mode||'Full Map')===selectedGameMode);
+ list=list.filter(e=>matchStatusTab==='completed'?(getMatchStatus(e,now)==='completed'&&isTodayMatch(e)):getMatchStatus(e,now)===matchStatusTab);
+ $('#tournamentList').innerHTML=list.map(e=>{
+  const status=getMatchStatus(e,now),completed=status==='completed',ongoing=status==='ongoing';
+  const label=completed?'COMPLETED':ongoing?'LIVE NOW':'STARTS IN';
+  const timing=completed?'Match completed':ongoing?'Match is live':countdown(e);
+  return `<article class="tournament-card">${banner(e)}<div class="event-body"><h3>${esc(e.title)}</h3><div class="countdown-row"><span class="countdown-label">${label}</span><strong>${esc(timing)}</strong></div><div class="event-meta"><span>◷ ${esc(e.date)} · ${esc(e.time)}</span><span>FREE ENTRY</span></div><div class="event-meta"><span>◉ ${esc(e.game_mode||'Full Map')} · ${esc(e.mode)}</span><span>${e.players.length}/${e.slots} players</span></div><div class="event-footer"><span class="slots">${completed?'RESULTS':ongoing?'ONGOING':Math.max(0,e.slots-e.players.length)+' slots left'}</span><button class="join-btn" data-details="${e.id}">${completed?'VIEW DETAILS':'VIEW DETAILS'}</button></div></div></article>`;
+ }).join('')||`<div class="panel empty-match-state">${matchStatusTab==='upcoming'?'No upcoming matches in this mode.':matchStatusTab==='ongoing'?'No matches are live right now.':'No completed matches today in this mode.'}</div>`;
+ $('#heroCount').textContent=String(state.events.length).padStart(2,'0');
+}
 function tickCountdowns(){$$('[data-countdown]').forEach(el=>{let e=state.events.find(x=>String(x.id)===el.dataset.countdown);if(e)el.textContent=countdown(e)})}
 function renderMatches(){let a=state.events.filter(e=>state.joined.includes(e.id));$('#myMatches').innerHTML=a.length?a.map(e=>`<div class="panel">${banner(e)}<h3 style="margin-top:14px">${esc(e.title)}</h3><p class="muted">${esc(e.date)} · ${esc(e.time)} · ${esc(e.mode)}</p><button class="outline-btn" data-details="${e.id}">View details</button></div>`).join(''):'<div class="panel">No matches joined yet. Open Matches to explore tournaments.</div>'}
 function render(){
@@ -66,7 +91,7 @@ async function openDetails(id){
  let registered=state.joined.includes(e.id), room={room_id:'',room_password:''};
  if((registered||state.isAdmin)&&state.user){let q=await db.from('tournament_room_secrets').select('room_id,room_password').eq('tournament_id',e.id).maybeSingle();if(!q.error&&q.data)room=q.data}
  let players=e.players||[];
- $('#dialogContent').innerHTML=`${banner(e)}<h2 style="margin:18px 0 5px">${esc(e.title)}</h2><p class="muted">${esc(e.mode)} · ${esc(e.date)} · ${esc(e.time)}</p><div class="details-grid"><div><small>PLAYER SLOTS</small><b>${players.length}/${e.slots}</b></div><div><small>ENTRY</small><b>FREE</b></div><div><small>MODE</small><b>${esc(e.mode)}</b></div></div><section class="detail-section"><h3>Match rules</h3><p>${esc(e.rules||'Rules will be announced by the organiser.')}</p></section><section class="detail-section"><h3>Room ID & password</h3>${registered||state.isAdmin?`<p><b>Room ID:</b> ${esc(room.room_id||'Not announced yet')}<br><b>Password:</b> ${esc(room.room_password||'Not announced yet')}</p>`:'<p>Only registered players can view the room details. ID & Pass will be updated 10 minutes before the match starts.</p>'}</section><section class="detail-section"><h3>Registered players (${players.length})</h3>${players.length?`<ol class="player-list">${players.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'<p>No players registered yet.</p>'}</section>${registered?'<button class="outline-btn full" disabled>✓ You are registered</button>':state.user?`<label class="join-name-label">Player name<input id="joinPlayerName" maxlength="32" placeholder="Enter your in-game name" value="${esc(state.name)}"></label><button class="primary-btn full" id="confirmJoin" data-confirm-join="${e.id}">Register for tournament</button>`:'<button class="primary-btn full" id="needLogin">Login to register</button>'}<p class="security-note">Room credentials are protected by Supabase database access policies.</p>`;
+ $('#dialogContent').innerHTML=`${banner(e)}<h2 style="margin:18px 0 5px">${esc(e.title)}</h2><p class="muted">${esc(e.mode)} · ${esc(e.date)} · ${esc(e.time)}</p><div class="details-grid"><div><small>PLAYER SLOTS</small><b>${players.length}/${e.slots}</b></div><div><small>ENTRY</small><b>FREE</b></div><div><small>MODE</small><b>${esc(e.mode)}</b></div></div><section class="detail-section"><h3>Match rules</h3><p>${esc(e.rules||'Rules will be announced by the organiser.')}</p></section><section class="detail-section"><h3>Room ID & password</h3>${registered||state.isAdmin?`<p><b>Room ID:</b> ${esc(room.room_id||'Not announced yet')}<br><b>Password:</b> ${esc(room.room_password||'Not announced yet')}</p>`:'<p>Only registered players can view the room details. ID & Pass will be updated 10 minutes before the match starts.</p>'}</section>${registered?(()=>{const result=state.results.find(r=>String(r.tournament_id)===String(e.id)&&r.user_id===state.user?.id);return result?`<section class="detail-section player-performance"><h3>Your performance</h3><p><b>Placement:</b> #${result.placement}<br><b>Kills:</b> ${result.kills}<br><b>Coins earned:</b> 🪙 ${result.coins_awarded}</p></section>`:'<section class="detail-section"><h3>Your performance</h3><p>Admin has not submitted your result yet.</p></section>'})():''}<section class="detail-section"><h3>Registered players (${players.length})</h3>${players.length?`<ol class="player-list">${players.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'<p>No players registered yet.</p>'}</section>${registered?'<button class="outline-btn full" disabled>✓ You are registered</button>':state.user?`<label class="join-name-label">Player name<input id="joinPlayerName" maxlength="32" placeholder="Enter your in-game name" value="${esc(state.name)}"></label><button class="primary-btn full" id="confirmJoin" data-confirm-join="${e.id}">Register for tournament</button>`:'<button class="primary-btn full" id="needLogin">Login to register</button>'}<p class="security-note">Room credentials are protected by Supabase database access policies.</p>`;
  $('#detailsDialog').showModal();$('#needLogin')?.addEventListener('click',()=>{$('#detailsDialog').close();nav('auth')});
 }
 async function refreshSession(){
@@ -111,6 +136,7 @@ async function doLogin(email,password){
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
 $$('[data-game-mode]').forEach(b=>b.addEventListener('click',()=>showModeTournaments(b.dataset.gameMode)));
 $('#backToGameModes').onclick=()=>showGameModeSelect();
+$('#modeTournamentView').addEventListener('click',ev=>{const tab=ev.target.closest('[data-match-status]');if(!tab)return;matchStatusTab=tab.dataset.matchStatus;renderStatusTabs();renderEvents()});
 $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>nav('matches')));
 $('#tournamentList').addEventListener('click',ev=>{let b=ev.target.closest('[data-details]');if(b)openDetails(b.dataset.details)});
 $('#myMatches').addEventListener('click',ev=>{let b=ev.target.closest('[data-details]');if(b)openDetails(b.dataset.details)});
@@ -172,7 +198,7 @@ async function loadResults(){
  if(error){console.error('Match results unavailable:',error.message);state.results=[];return}
  state.results=data||[];
 }
-setInterval(tickCountdowns,1000);setInterval(()=>{if(state.isAdmin)renderAdmin()},60000);$('#intro')?.classList.add('hide');
+setInterval(()=>{tickCountdowns();if(!$('#modeTournamentView').hidden){renderStatusTabs();renderEvents()}},1000);setInterval(()=>{if(state.isAdmin)renderAdmin()},60000);$('#intro')?.classList.add('hide');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 (async()=>{
  try{
