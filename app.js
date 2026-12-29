@@ -4,7 +4,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Zhz3ULm4Htdba2-SykYuxw_5iXeuuh_
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
-let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:['Welcome to ARENA X!'],name:'Player',handle:'player',user:null,isAdmin:false};
+let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:[],leaderboard:[],name:'Player',handle:'player',user:null,isAdmin:false};
 let filter='All', matchTab='upcoming', selectedGameMode=null, matchStatusTab='upcoming';
 function syncSlotOptions(){
  const gameMode=$('#newGameMode').value;
@@ -33,13 +33,13 @@ function countdown(e){let target=new Date(e.starts_at).getTime(),diff=target-Dat
 async function loadEvents(){
  const {data,error}=await db.from('tournaments').select('*').order('starts_at',{ascending:true});
  if(error){console.error(error);toast('Could not load tournaments: '+error.message);return}
- const rows=data||[];
+ const rows=(data||[]).filter(x=>x.status!=='cancelled');
  const ids=rows.map(x=>x.id);
  let regs=[];
  if(ids.length){const r=await db.from('tournament_registrations').select('id,tournament_id,user_id,player_name').in('tournament_id',ids);if(r.error){console.error(r.error)}else regs=r.data||[]}
- state.registrations=regs;
+ state.registrations=regs; await loadTeams();
  state.events=rows.map(row=>asEvent(row,regs.filter(r=>r.tournament_id===row.id).map(r=>r.player_name)));
- state.joined=state.user?regs.filter(r=>r.user_id===state.user.id).map(r=>r.tournament_id):[];
+ state.joined=state.user?regs.filter(r=>r.user_id===state.user.id).map(r=>r.tournament_id):[]; await loadNotifications(); await loadLeaderboard();
  renderAdmin();
  render();
 }
@@ -80,9 +80,9 @@ function render(){
  $('#profileNameDisplay').textContent=state.name;$('#profileHandle').textContent='@'+state.handle;$('#profileInitial').textContent=(state.name[0]||'P').toUpperCase();$('#profileCoins').textContent=state.coins;$('#profileMatchesPlayed').textContent=state.results.length;$('#profileTeams').textContent=state.teams.length;
  $('#rankPoints').textContent=state.coins+' COINS';$('#rankPosition').textContent='Coins are awarded from admin-confirmed match results.';
  $('#badges').innerHTML=`<span class="badge-item">✦ First steps</span>${state.results.length?'<span class="badge-item">⚔ Match played</span>':''}${state.teams.length?'<span class="badge-item">♧ Team founder</span>':''}`;
- let ranks=[['01','Community Leader','980 COINS'],['02','NovaRush','840 COINS'],['03',esc(state.name),state.coins+' COINS']];
- $('#leaderboardPreview').innerHTML=ranks.map(r=>`<div class="leader-row"><span class="rank-num">${r[0]}</span><span class="rank-name">${r[1]}</span><span class="rank-score">${r[2]}</span></div>`).join('');$('#fullLeaderboard').innerHTML=$('#leaderboardPreview').innerHTML;
- $('#teamList').innerHTML=state.teams.map(t=>`<div class="panel"><h3>${esc(t.name)} <span class="level-pill">${esc(t.tag)}</span></h3><p class="muted">Team saved on this device.</p></div>`).join('');
+ const rankHtml=state.leaderboard.map((r,i)=>`<div class="leader-row"><span class="rank-num">${String(i+1).padStart(2,'0')}</span><span class="rank-name">${esc(r.player_name)}<small style="display:block;color:#9ba8bc;margin-top:4px">${r.matches_played} matches · ${r.total_kills} kills</small></span><span class="rank-score">${Number(r.coins).toLocaleString('en-IN')} coins</span></div>`).join('')||'<p class="muted">No verified results yet.</p>';$('#leaderboardPreview').innerHTML=rankHtml;$('#fullLeaderboard').innerHTML=rankHtml;
+ $('#profileEditName').value=state.name;$('#profileEditHandle').value=state.handle;
+ $('#teamList').innerHTML=state.teams.map(t=>`<div class="panel"><h3>${esc(t.name)} <span class="level-pill">${esc(t.tag)}</span></h3><p class="muted">${t.member_count||1}/4 members · ${t.owner_id===state.user?.id?'Owner':'Community team'}</p>${t.owner_id===state.user?.id?'<button class="outline-btn" data-team-delete="'+t.id+'">Delete</button>':(t.joined?'<span class="level-pill">MEMBER</span>':'<button class="outline-btn" data-team-join="'+t.id+'">Join</button>')}</div>`).join('')||'<div class="panel">No teams yet.</div>';
  $('#matchHistory').innerHTML=state.results.length?state.results.map(r=>{let e=state.events.find(x=>String(x.id)===String(r.tournament_id));return `<div class="leader-row"><span class="rank-name">${esc(e?.title||'Tournament')}<small style="display:block;color:#9ba8bc;margin-top:4px">Placement #${r.placement} · ${r.kills} kills</small></span><span class="rank-score">+${r.coins_awarded} coins</span></div>`}).join(''):'<p class="muted">Your completed match results will appear here.</p>';
  renderMatches();$('#notificationList').innerHTML=state.notifications.map(n=>`<div class="panel">♢ ${esc(n)}</div>`).join('')||'<div class="panel">No notifications yet.</div>';renderAdmin();
 }
@@ -193,6 +193,9 @@ $('#adminEvents').addEventListener('click',async ev=>{
  let b=ev.target.closest('[data-delete]');if(!b)return;if(!confirm('Remove this tournament and its registrations?'))return;let {error}=await db.from('tournaments').delete().eq('id',b.dataset.delete);if(error)return toast(error.message);await loadEvents();toast('Tournament removed');
 });
 $('#clearNotifications').onclick=()=>{state.notifications=[];render()};$('#closeDialog').onclick=()=>$('#detailsDialog').close();
+async function loadTeams(){state.teams=[];if(!state.user)return;const {data,error}=await db.from('teams').select('id,owner_id,name,tag,created_at,team_members(user_id,role)').order('created_at',{ascending:false});if(error){console.error(error.message);return}state.teams=(data||[]).map(t=>({...t,member_count:t.team_members?.length||0,joined:t.team_members?.some(m=>m.user_id===state.user.id)||false}));}
+async function loadNotifications(){state.notifications=[];if(!state.user)return;const {data,error}=await db.from('player_notifications').select('id,message,created_at,read_at').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(50);if(error){console.error(error.message);return}state.notifications=data||[];}
+async function loadLeaderboard(){const {data,error}=await db.rpc('get_leaderboard');if(error){console.error(error.message);state.leaderboard=[];return}state.leaderboard=data||[];}
 async function loadResults(){
  if(!state.user){state.results=[];state.coins=0;return}
  const {data,error}=await db.from('player_match_results').select('id,tournament_id,user_id,player_name,placement,kills,coins_awarded,created_at').order('created_at',{ascending:false});
