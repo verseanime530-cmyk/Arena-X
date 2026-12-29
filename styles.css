@@ -71,3 +71,12 @@
 /* V5.3 — visible coin icons beside balances */
 #heroCoins::before,#profileCoins::before{content:"🪙";font-family:system-ui,sans-serif;font-size:.78em;margin-right:7px;vertical-align:1px}
 #matchHistory .rank-score::before{content:"🪙";margin-right:4px}
+
+/* V5.4 — upcoming, live and completed match tabs */
+.match-status-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0 15px}
+.match-status-tab{min-width:0;padding:11px 6px;border:1px solid #344158;border-radius:11px;background:#111827;color:#aeb8ca;font:800 10px/1.25 Inter,system-ui,sans-serif;cursor:pointer}
+.match-status-tab.active{color:#fff;border-color:#9874e8;background:linear-gradient(135deg,#50318b,#292044);box-shadow:0 5px 16px #5b3b9b33}
+.empty-match-state{padding:20px;text-align:center;color:#aeb8ca}
+.player-performance{background:#17251f;border:1px solid #315c48;border-radius:12px;padding:13px;margin:10px 0}
+.player-performance p{color:#d8f2e2}
+@media(max-width:360px){.match-status-tab{font-size:9px;padding:10px 3px}}
