@@ -138,3 +138,83 @@
   #page-matches .match-status-tab{font-size:8px!important;letter-spacing:0!important;min-height:54px!important;padding:7px 2px!important}
   #page-matches .match-status-tab::before{width:5px!important;height:5px!important;flex-basis:5px!important;margin-right:4px!important}
 }
+
+
+/* V5.6 — bold full-colour match category banners */
+#page-matches .match-status-tabs{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+  padding:0!important;
+  margin:22px 0 20px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#page-matches .match-status-tab,
+#page-matches .match-status-tab.active{
+  min-height:76px!important;
+  width:100%!important;
+  padding:12px 7px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  border:2px solid transparent!important;
+  border-radius:14px!important;
+  color:#fff!important;
+  font:900 13px/1.15 Inter,system-ui,sans-serif!important;
+  letter-spacing:.1px!important;
+  text-align:center!important;
+  text-transform:uppercase!important;
+  white-space:normal!important;
+  text-shadow:0 2px 5px #0007!important;
+  box-shadow:0 7px 17px #0005,inset 0 1px 0 #ffffff35!important;
+  transform:none!important;
+}
+#page-matches .match-status-tab::before{
+  content:""!important;
+  display:block!important;
+  width:9px!important;
+  height:9px!important;
+  flex:0 0 9px!important;
+  margin:0!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  box-shadow:0 0 10px #ffffffbb!important;
+}
+#page-matches .match-status-tab[data-match-status="upcoming"]{
+  background:linear-gradient(145deg,#1689e8,#0752b7)!important;
+  border-color:#55baff!important;
+}
+#page-matches .match-status-tab[data-match-status="ongoing"]{
+  background:linear-gradient(145deg,#0bbd78,#08734e)!important;
+  border-color:#5af0b1!important;
+}
+#page-matches .match-status-tab[data-match-status="completed"]{
+  background:linear-gradient(145deg,#8954e8,#5126a8)!important;
+  border-color:#c09aff!important;
+}
+#page-matches .match-status-tab.active{
+  filter:brightness(1.16)!important;
+  box-shadow:0 0 0 2px #fff9,0 9px 22px #0007,inset 0 1px 0 #ffffff55!important;
+  transform:translateY(-2px)!important;
+}
+#page-matches .match-status-tab:active{transform:scale(.97)!important}
+@media(max-width:420px){
+  #page-matches .match-status-tabs{gap:6px!important}
+  #page-matches .match-status-tab,
+  #page-matches .match-status-tab.active{
+    min-height:82px!important;
+    padding:10px 4px!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+    border-radius:12px!important;
+  }
+}
+@media(max-width:350px){
+  #page-matches .match-status-tab,
+  #page-matches .match-status-tab.active{font-size:10px!important}
+}
