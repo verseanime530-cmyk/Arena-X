@@ -218,3 +218,10 @@
   #page-matches .match-status-tab,
   #page-matches .match-status-tab.active{font-size:10px!important}
 }
+
+
+/* V5.7 — tournament total prize pool banner */
+#adminConsole #newPrizePool{font-size:16px;font-weight:800;color:#ffe59a;border-color:#92713b;background:linear-gradient(135deg,#211b11,#151522)}
+#detailsDialog .prize-pool-banner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:16px 0;padding:20px 14px;text-align:center;border:1px solid #d7a842;border-radius:16px;background:linear-gradient(120deg,#3b2609 0%,#76500f 48%,#39220b 100%);box-shadow:0 8px 22px #0006,inset 0 1px 0 #ffffff30}
+#detailsDialog .prize-pool-banner small{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffe6a4}
+#detailsDialog .prize-pool-banner strong{font:900 clamp(23px,6vw,32px)/1.1 'Barlow Condensed',Impact,sans-serif;letter-spacing:1px;color:#fff7d6;text-shadow:0 2px 12px #ffca4d66}
