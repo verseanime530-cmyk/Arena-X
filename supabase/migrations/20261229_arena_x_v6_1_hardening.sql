@@ -186,7 +186,6 @@ begin
   return new;
 end;
 $;
-
 -- Notifications are only markable as read; clients cannot rewrite message/owner fields.
 revoke update on table public.player_notifications from authenticated;
 grant update(read_at) on table public.player_notifications to authenticated;
