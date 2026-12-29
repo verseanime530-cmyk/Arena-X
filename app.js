@@ -115,7 +115,7 @@ function renderAdmin(){
   $('#adminEventCount').textContent=state.events.length;
   $('#adminJoinCount').textContent=state.events.reduce((n,e)=>n+e.players.length,0);
   $('#adminTeamCount').textContent=state.teams.length;
-  $('#adminEvents').innerHTML=state.events.map(e=>{let mins=Math.round((new Date(e.starts_at).getTime()-Date.now())/60000);let reminder=mins>0&&mins<=10?'⚠ UPDATE ROOM ID & PASSWORD NOW':mins>10?'Room details due in '+mins+' min':'Room details';return `<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.mode)} · ${e.players.length}/${e.slots} registered · ${reminder}</small></span><button class="outline-btn" data-admin-edit="${e.id}">Update ID & Pass</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div>`}).join('')||'<p>No tournaments yet.</p>';
+  $('#adminEvents').innerHTML=state.events.map(e=>`<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.game_mode||'Full Map')} · ${esc(e.mode)} · ${e.players.length}/${e.slots} registered</small></span><div class="admin-event-actions"><button class="outline-btn" data-edit-event="${e.id}">Edit</button><button class="outline-btn" data-admin-edit="${e.id}">Update ID & Pass</button><button class="outline-btn" data-cancel-event="${e.id}">Cancel</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div></div>`).join('')||'<p>No tournaments yet.</p>';
   const t=$('#resultTournament');if(t){let prev=t.value;t.innerHTML=state.events.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');if(state.events.some(e=>String(e.id)===prev))t.value=prev;renderResultPlayers()}
  }
 }
