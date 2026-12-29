@@ -150,7 +150,7 @@ revoke all on function public.notify_room_update() from public, anon, authentica
 -- Validate tournament formats at the database boundary.
 create or replace function public.validate_tournament_format()
 returns trigger language plpgsql set search_path=''
-as $
+as $$
 begin
   if new.game_mode not in ('Full Map','CS','Lone Wolf') then
     raise exception 'Unsupported game mode.';
@@ -165,7 +165,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists tournament_format_guard on public.tournaments;
 create trigger tournament_format_guard before insert or update on public.tournaments
 for each row execute function public.validate_tournament_format();
@@ -173,7 +173,7 @@ for each row execute function public.validate_tournament_format();
 -- Registration receipt is persisted for the player as well as the organiser alert.
 create or replace function public.notify_admin_new_registration()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $$
 declare admin_row record; event_title text;
 begin
   select title into event_title from public.tournaments where id=new.tournament_id;
@@ -185,7 +185,7 @@ begin
   end loop;
   return new;
 end;
-$;
+$$;
 -- Notifications are only markable as read; clients cannot rewrite message/owner fields.
 revoke update on table public.player_notifications from authenticated;
 grant update(read_at) on table public.player_notifications to authenticated;
