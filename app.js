@@ -157,7 +157,7 @@ $('#passwordResetForm').addEventListener('submit',async ev=>{
  const email=$('#resetEmail').value.trim(),token=$('#resetOtp').value.trim(),password=$('#resetNewPassword').value;
  const btn=$('#resetPasswordSubmit');
  if(!email)return toast('Enter your registered email address.');
- if(!/^\\d{6}$/.test(token))return toast('Enter the 6-digit OTP from your email.');
+ if(!/^\d{6}$/.test(token))return toast('Enter the 6-digit OTP from your email.');
  if(password.length<8)return toast('New password must be at least 8 characters.');
  btn.disabled=true;btn.textContent='Verifying OTP…';
  try{
