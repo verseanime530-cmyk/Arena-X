@@ -226,3 +226,11 @@
 #detailsDialog .prize-pool-banner small{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffe6a4}
 #detailsDialog .prize-pool-banner strong{font:900 clamp(23px,6vw,32px)/1.1 'Barlow Condensed',Impact,sans-serif;letter-spacing:1px;color:#fff7d6;text-shadow:0 2px 12px #ffca4d66}
 #page-profile #profileEditName,#page-profile #profileEditHandle{box-sizing:border-box;width:100%;background:#0c111c;border:1px solid #39465c;border-radius:10px;padding:12px;color:#f7f9fc;font:inherit;margin-top:6px}.team-card{margin:10px 0}
+/* Password recovery OTP flow */
+.forgot-password-link{display:block;margin:12px auto 0!important}
+.forgot-password-panel{margin-top:16px;padding:16px;border:1px solid #39465c;border-radius:14px;background:linear-gradient(145deg,#121a29,#0d121d)}
+.forgot-password-panel h3{margin:0 0 6px;color:#f4f6ff}
+.forgot-password-panel p{font-size:12px;line-height:1.5;margin:0 0 12px}
+.forgot-password-panel label{display:block;margin:12px 0;color:#dce4f2;font-size:12px;font-weight:700}
+.forgot-password-panel input{box-sizing:border-box;width:100%;margin-top:6px;padding:12px;border:1px solid #39465c;border-radius:10px;background:#090e18;color:#fff;font:inherit}
+.forgot-password-panel button:disabled{opacity:.6;cursor:wait}
