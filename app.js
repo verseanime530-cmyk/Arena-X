@@ -147,6 +147,45 @@ $('#showLogin').onclick=()=>{$('#playerLoginForm').hidden=false;$('#playerSignup
 $('#showSignup').onclick=()=>{$('#playerLoginForm').hidden=true;$('#playerSignupForm').hidden=false;$('#showSignup').classList.add('active');$('#showLogin').classList.remove('active')};
 $('#showAdminLogin').onclick=()=>{$('#authAdminPanel').hidden=false;$('#authAdminPanel').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#playerLoginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await doLogin($('#playerLoginEmail').value.trim(),$('#playerLoginPassword').value)}catch(e){toast(e.message)}});
+$('#forgotPasswordToggle').addEventListener('click',()=>{
+ const panel=$('#forgotPasswordPanel');panel.hidden=!panel.hidden;
+ $('#resetEmail').value=$('#playerLoginEmail').value.trim();
+ $('#resetEmail').focus();
+});
+$('#passwordResetForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const email=$('#resetEmail').value.trim(),token=$('#resetOtp').value.trim(),password=$('#resetNewPassword').value;
+ const btn=$('#resetPasswordSubmit');
+ if(!email)return toast('Enter your registered email address.');
+ if(!/^\\d{6}$/.test(token))return toast('Enter the 6-digit OTP from your email.');
+ if(password.length<8)return toast('New password must be at least 8 characters.');
+ btn.disabled=true;btn.textContent='Verifying OTP…';
+ try{
+  const {data,error}=await db.auth.verifyOtp({email,token,type:'recovery'});
+  if(error)throw error;
+  if(!data?.session)throw new Error('OTP verified but recovery session was not created. Please request a new code.');
+  const {error:updateError}=await db.auth.updateUser({password});
+  if(updateError)throw updateError;
+  await db.auth.signOut();
+  $('#passwordResetForm').reset();
+  $('#forgotPasswordPanel').hidden=true;
+  $('#playerLoginEmail').value=email;
+  $('#playerLoginPassword').value='';
+  toast('Password updated successfully. Login with your new password.');
+ }catch(err){toast(err.message||'Password reset failed. Please try again.')}
+ finally{btn.disabled=false;btn.textContent='Verify OTP & set new password'}
+});
+$('#sendResetOtp').addEventListener('click',async()=>{
+ const email=$('#resetEmail').value.trim(),btn=$('#sendResetOtp');
+ if(!email)return toast('Enter your registered email address.');
+ btn.disabled=true;btn.textContent='Sending…';
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://verseanime530-cmyk.github.io/Arena-X/'});
+  if(error)throw error;
+  toast('If the account exists, a recovery code has been sent to its registered email.');
+ }catch(err){toast(err.message||'Could not send recovery email.')}
+ finally{btn.disabled=false;btn.textContent='Send OTP'}
+});
 $('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();await loadResults();render();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
 $('#adminDemoLogin').onclick=async()=>{
  try{
