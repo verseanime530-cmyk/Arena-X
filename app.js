@@ -186,7 +186,7 @@ $('#sendResetOtp').addEventListener('click',async()=>{
  }catch(err){toast(err.message||'Could not send recovery email.')}
  finally{btn.disabled=false;btn.textContent='Send OTP'}
 });
-$('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();await loadResults();render();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
+$('#playerSignupForm').addEventListener('submit',async ev=>{ev.preventDefault();let name=$('#signupName').value.trim(),handle=$('#signupHandle').value.trim();try{let {data,error}=await db.auth.signUp({email:$('#signupEmail').value.trim(),password:$('#signupPassword').value,options:{emailRedirectTo:'https://verseanime530-cmyk.github.io/Arena-X/',data:{player_name:name,username:handle}}});if(error)throw error;if(data.session){await refreshSession();await loadResults();render();nav('profile')}else toast('Signup submitted. Check your email to confirm, then login.')}catch(e){toast(e.message)}});
 $('#adminDemoLogin').onclick=async()=>{
  try{
    await doLogin($('#adminEmail').value.trim(),$('#adminPassword').value);
