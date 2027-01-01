@@ -4,7 +4,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Zhz3ULm4Htdba2-SykYuxw_5iXeuuh_
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='arenaX_v44_local';
-let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:[],leaderboard:[],name:'Player',handle:'player',user:null,isAdmin:false};
+let state={coins:0,joined:[],teams:[],events:[],registrations:[],results:[],notifications:[],leaderboard:[],adminPlayers:[],adminPlayersLoaded:false,name:'Player',handle:'player',user:null,isAdmin:false};
 let filter='All', matchTab='upcoming', selectedGameMode=null, matchStatusTab='upcoming';
 function syncSlotOptions(){
  const gameMode=$('#newGameMode').value;
@@ -117,8 +117,30 @@ function renderAdmin(){
   $('#adminTeamCount').textContent=state.teams.length;
   $('#adminEvents').innerHTML=state.events.map(e=>`<div class="leader-row"><span class="rank-name">${esc(e.title)}<small style="display:block;color:#8d96aa;margin-top:4px">${esc(e.game_mode||'Full Map')} · ${esc(e.mode)} · ${e.players.length}/${e.slots} registered · ${e.status==='cancelled'?'CANCELLED':'ACTIVE'}</small></span><div class="admin-event-actions"><button class="outline-btn" data-edit-event="${e.id}">Edit</button><button class="outline-btn" data-admin-edit="${e.id}">Update ID & Pass</button><button class="outline-btn" data-toggle-event="${e.id}">${e.status==='cancelled'?'Restore':'Cancel'}</button><button class="outline-btn" data-delete="${e.id}">Remove</button></div></div>`).join('')||'<p>No tournaments yet.</p>';
   const t=$('#resultTournament');if(t){let prev=t.value;t.innerHTML=state.events.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');if(state.events.some(e=>String(e.id)===prev))t.value=prev;renderResultPlayers()}
+  if(!state.adminPlayersLoaded)loadAdminPlayers();
  }
 }
+async function loadAdminPlayers(){
+ const box=$('#adminPlayers');if(!box||!state.isAdmin)return;
+ box.innerHTML='<p class="muted">Loading player accounts...</p>';
+ const {data,error}=await db.functions.invoke('admin-players',{body:{action:'list'}});
+ if(error){box.innerHTML='<p class="muted">Could not load players: '+esc(error.message)+'</p>';return}
+ state.adminPlayers=data?.players||[];state.adminPlayersLoaded=true;renderAdminPlayers();
+}
+function renderAdminPlayers(){
+ const box=$('#adminPlayers');if(!box)return;
+ box.innerHTML=state.adminPlayers.map(p=>{const banned=!!p.banned_until&&new Date(p.banned_until)>new Date();return `<div class="leader-row"><span class="rank-name">${esc(p.name)}<small style="display:block;color:#9ba8bc;margin-top:4px">${esc(p.email)} · Joined ${new Date(p.created_at).toLocaleDateString()}</small><small style="display:block;color:${banned?'#ff8585':'#79d9a9'};margin-top:4px">${banned?'BANNED':'ACTIVE'}</small></span><button class="outline-btn" data-player-ban="${p.id}" data-ban-action="${banned?'unban':'ban'}">${banned?'Unban':'Ban player'}</button></div>`}).join('')||'<p class="muted">No player accounts found.</p>';
+}
+$('#refreshAdminPlayers')?.addEventListener('click',()=>{state.adminPlayersLoaded=false;loadAdminPlayers()});
+$('#adminPlayers')?.addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-player-ban]');if(!b)return;
+ const action=b.dataset.banAction;
+ if(!confirm(action==='ban'?'Ban this player from ARENA X until you unban them?':'Restore this player\'s access to ARENA X?'))return;
+ b.disabled=true;b.textContent='Please wait...';
+ const {data,error}=await db.functions.invoke('admin-players',{body:{action,user_id:b.dataset.playerBan}});
+ if(error||data?.error){b.disabled=false;b.textContent=action==='ban'?'Ban player':'Unban';return toast(data?.error||error.message||'Action failed')}
+ state.adminPlayersLoaded=false;await loadAdminPlayers();toast(action==='ban'?'Player banned':'Player access restored');
+});
 function renderResultPlayers(){
  const t=$('#resultTournament'),p=$('#resultPlayer');if(!t||!p)return;
  const regs=state.registrations.filter(r=>String(r.tournament_id)===String(t.value));
