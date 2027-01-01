@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         setContentView(webView);
 
         if (savedInstanceState == null) {
-            webView.loadUrl("https://verseanime530-cmyk.github.io/Arena-X/");
+            webView.loadUrl("https://verseanime530-cmyk.github.io/Arena-X/play.html");
         } else {
             webView.restoreState(savedInstanceState);
         }
