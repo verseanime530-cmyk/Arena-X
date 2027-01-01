@@ -1,8 +1,18 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
- <path android:fillColor="#090812" android:pathData="M0,0h108v108h-108z"/>
- <path android:fillColor="#8B35FF" android:pathData="M9,77 L34,25 L48,25 L71,77 L55,77 L50,65 L29,65 L23,77 Z"/>
- <path android:fillColor="#F5F0FF" android:pathData="M34,56 L42,38 L50,56 L44,56 L42,51 L39,56 Z"/>
- <path android:fillColor="#FF8A22" android:pathData="M49,77 L66,25 L81,25 L64,77 Z"/>
- <path android:fillColor="#FFB52E" android:pathData="M26,24 L32,14 L39,21 L46,9 L53,21 L61,14 L66,24 Z"/>
- <path android:fillColor="#C78AFF" android:pathData="M13,82 L95,82 L90,88 L18,88 Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#090711" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#241044" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#0A0811" android:pathData="M7,7h94v94h-94z"/>
+    <path android:fillColor="#7A35D8" android:pathData="M7,75 C22,90 78,94 101,62 L101,70 C77,101 25,99 7,83 Z"/>
+    <path android:fillColor="#D8DCE8" android:pathData="M17,76 L39,27 L49,27 L69,76 L55,76 L44,47 L32,76 Z"/>
+    <path android:fillColor="#777F92" android:pathData="M32,64 L56,64 L61,76 L27,76 Z"/>
+    <path android:fillColor="#FF8A22" android:pathData="M53,27 L66,27 L48,76 L35,76 Z"/>
+    <path android:fillColor="#FFB33D" android:pathData="M63,27 L76,27 L94,76 L80,76 Z"/>
+    <path android:fillColor="#F6A12A" android:pathData="M27,23 L31,12 L40,20 L48,9 L56,20 L66,12 L70,23 Z"/>
+    <path android:fillColor="#6E2BBE" android:pathData="M31,22 L40,20 L48,9 L48,23 Z"/>
+    <path android:fillColor="#F7D28B" android:pathData="M48,9 L56,20 L66,12 L70,23 L48,23 Z"/>
+    <path android:fillColor="#C8A0FF" android:pathData="M12,85 L96,85 L91,90 L17,90 Z"/>
 </vector>
