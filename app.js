@@ -243,7 +243,7 @@ async function loadNotifications(){state.notifications=[];if(!state.user)return;
 async function loadLeaderboard(){const {data,error}=await db.rpc('get_leaderboard');if(error){console.error(error.message);state.leaderboard=[];return}state.leaderboard=data||[];}
 async function loadResults(){
  if(!state.user){state.results=[];state.coins=0;return}
- const {data,error}=await db.from('player_match_results').select('id,tournament_id,user_id,player_name,placement,kills,coins_awarded,created_at').order('created_at',{ascending:false});
+ const {data,error}=await db.from('player_match_results').select('id,tournament_id,user_id,player_name,placement,kills,coins_awarded,created_at').eq('user_id',state.user.id).order('created_at',{ascending:false});
  if(error){console.error('Match results unavailable:',error.message);state.results=[];return}
  state.results=data||[];
 }
